@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crabwalk — Monthly Supply Recovery</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand">
+          Crabwalk
+          <span>Monthly supply recovery</span>
+        </div>
+
+        <div class="search-block">
+          <label for="material-filter">Part / material</label>
+          <input id="material-filter" type="text" placeholder="81105197" autocomplete="off" />
+        </div>
+
+        <div class="search-block">
+          <label for="planner-filter">MRP planner</label>
+          <select id="planner-filter">
+            <option value="">All planners</option>
+          </select>
+        </div>
+
+        <div class="search-block">
+          <label>Month range</label>
+          <div class="range-row">
+            <input id="start-month" type="month" />
+            <span>to</span>
+            <input id="end-month" type="month" />
+          </div>
+        </div>
+
+        <button type="button" id="apply-btn">Apply (part filter)</button>
+        <button type="button" id="load-all-btn" class="secondary">Load plant-wide (~1 min)</button>
+        <button type="button" id="clear-part-btn" class="secondary">Clear part</button>
+
+        <dl class="meta-list">
+          <div class="meta-item">
+            <dt>Scope</dt>
+            <dd id="meta-scope">All parts</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Truth schedule</dt>
+            <dd id="meta-truth">—</dd>
+          </div>
+        </dl>
+
+        <p class="hint">
+          Enter a part number and click Apply — loads in seconds.
+          Plant-wide scans 3.6M lines and takes about a minute the first time.
+        </p>
+      </aside>
+
+      <main class="main">
+        <div id="truth-callout" class="callout" hidden>
+          Truth-schedule columns are not in the current parquet. Real recovery currently mirrors SAP net available.
+          Re-run <code>python -m netting.run</code> for lead-time + capacity truth dates.
+        </div>
+
+        <div id="loading" class="loading" hidden>Loading…</div>
+        <div id="idle-state" class="empty-main">
+          Enter a part number (e.g. 81105197) and click <strong>Apply</strong>.
+        </div>
+
+        <div id="dashboard" hidden>
+          <section class="hero hero-compact">
+            <div class="stat">
+              <div class="label">Demand qty</div>
+              <div class="value" id="kpi-demand">—</div>
+            </div>
+            <div class="stat">
+              <div class="label">Recovered</div>
+              <div class="value ok" id="kpi-recovered">—</div>
+            </div>
+            <div class="stat">
+              <div class="label">Shortage</div>
+              <div class="value slip" id="kpi-shortage">—</div>
+            </div>
+            <div class="stat">
+              <div class="label">Lines</div>
+              <div class="value" id="kpi-lines">—</div>
+            </div>
+            <div class="stat">
+              <div class="label">On-time (truth)</div>
+              <div class="value truth" id="kpi-ontime-truth">—</div>
+            </div>
+            <div class="stat">
+              <div class="label">End backlog</div>
+              <div class="value slip" id="kpi-backlog">—</div>
+            </div>
+          </section>
+
+          <section class="panel panel-primary">
+            <div class="panel-head">
+              <h2 id="chart-title">Monthly demand vs supply recovery</h2>
+              <span class="caption" id="chart-caption">Qty by calendar month</span>
+            </div>
+            <div class="panel-body">
+              <div id="chart-recovery" class="chart-area chart-tall"></div>
+              <div class="legend">
+                <span class="need"><i></i>Demand (need month)</span>
+                <span class="sap"><i></i>SAP recovery</span>
+                <span class="truth"><i></i>Real recovery</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel panel-primary">
+            <div class="panel-head">
+              <h2 id="detail-title">Requirement detail</h2>
+              <span class="caption" id="detail-caption">Enter a part number to see lines</span>
+            </div>
+            <div class="panel-body table-scroll table-detail">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Reservation</th>
+                    <th>Need</th>
+                    <th class="num">Qty</th>
+                    <th>SAP avail</th>
+                    <th>Truth avail</th>
+                    <th class="num">Slip</th>
+                    <th>Status</th>
+                    <th>Binding</th>
+                    <th>Replenishment</th>
+                  </tr>
+                </thead>
+                <tbody id="detail-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <details class="more-charts">
+            <summary>More charts & monthly table</summary>
+            <div class="grid-two">
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Cumulative recovery vs demand</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="chart-cumulative" class="chart-area"></div>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Unrecovered backlog</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="chart-backlog" class="chart-area"></div>
+                </div>
+              </section>
+            </div>
+            <div class="grid-two">
+              <section class="panel" id="orders-panel">
+                <div class="panel-head">
+                  <h2>Orders CTB by month</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="chart-orders" class="chart-area chart-short"></div>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-head">
+                  <h2>Truth slip vs SAP</h2>
+                </div>
+                <div class="panel-body">
+                  <div id="chart-slip" class="chart-area chart-short"></div>
+                </div>
+              </section>
+            </div>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Monthly recovery table</h2>
+              </div>
+              <div class="panel-body table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th class="num">Demand</th>
+                      <th class="num">SAP</th>
+                      <th class="num">Real</th>
+                      <th class="num">Slip</th>
+                      <th class="num">Backlog</th>
+                    </tr>
+                  </thead>
+                  <tbody id="macro-table"></tbody>
+                </table>
+              </div>
+            </section>
+          </details>
+        </div>
+      </main>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>

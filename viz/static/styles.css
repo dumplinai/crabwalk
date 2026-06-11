@@ -1,0 +1,343 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@500;600;700&display=swap");
+
+:root {
+  --bg-deep: #0c0f12;
+  --bg-panel: #141a1f;
+  --bg-elevated: #1b232b;
+  --stroke: #2a3540;
+  --text: #d8e2ea;
+  --text-dim: #7a8f9e;
+  --sap: #4a9eff;
+  --truth: #e8a43a;
+  --need: #c45c6e;
+  --ok: #5cb88a;
+  --warn: #d4a24c;
+  --accent: #e8a43a;
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, rgba(42, 53, 64, 0.2) 1px, transparent 1px),
+    linear-gradient(rgba(42, 53, 64, 0.2) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.rail {
+  border-right: 1px solid var(--stroke);
+  background: var(--bg-panel);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.brand span {
+  display: block;
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 0.3rem;
+}
+
+.search-block label {
+  display: block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-bottom: 0.4rem;
+}
+
+select, input[type="month"] {
+  width: 100%;
+  background: var(--bg-deep);
+  border: 1px solid var(--stroke);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0.5rem;
+}
+
+.range-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.range-row span {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+}
+
+button {
+  background: var(--accent);
+  color: var(--bg-deep);
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0.55rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.meta-list { margin: 0; }
+
+.meta-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.meta-item dt {
+  color: var(--text-dim);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.meta-item dd { margin: 0; }
+
+.hint {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.main {
+  padding: 1.25rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.loading {
+  padding: 4rem;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.callout {
+  border-left: 3px solid var(--warn);
+  background: var(--bg-elevated);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.6rem;
+}
+
+.hero-compact .stat .value {
+  font-size: 0.95rem;
+}
+
+.panel-primary {
+  border-color: var(--stroke);
+}
+
+.chart-tall {
+  min-height: 300px;
+}
+
+.table-detail {
+  max-height: 480px;
+}
+
+.empty-row {
+  color: var(--text-dim);
+  text-align: center;
+  padding: 1.5rem !important;
+}
+
+.more-charts {
+  border: 1px solid var(--stroke);
+  background: var(--bg-panel);
+  padding: 0.5rem 0.9rem 1rem;
+}
+
+.more-charts summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  padding: 0.5rem 0;
+  color: var(--text-dim);
+}
+
+.more-charts .grid-two,
+.more-charts .panel {
+  margin-top: 0.75rem;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--stroke);
+  margin-top: 0.35rem;
+}
+
+.stat {
+  background: var(--bg-panel);
+  border: 1px solid var(--stroke);
+  padding: 0.7rem 0.8rem;
+}
+
+.stat .label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.stat .value {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+
+.stat .value.sap { color: var(--sap); }
+.stat .value.truth { color: var(--truth); }
+.stat .value.slip { color: var(--need); }
+.stat .value.ok { color: var(--ok); }
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--stroke);
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--stroke);
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+}
+
+.panel-head .caption {
+  color: var(--text-dim);
+  font-size: 0.65rem;
+}
+
+.panel-body { padding: 0.75rem 0.9rem 1rem; }
+
+.grid-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.chart-area {
+  overflow-x: auto;
+  min-height: 240px;
+}
+
+.chart-short { min-height: 200px; }
+
+.macro-chart {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+
+.chart-legend-inline {
+  margin-top: 0.4rem;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.legend {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 0.5rem;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.legend i {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.legend .need i { background: var(--need); }
+.legend .sap i { background: var(--sap); }
+.legend .truth i { background: var(--truth); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+th, td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--stroke);
+}
+
+th {
+  color: var(--text-dim);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+}
+
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.table-scroll { max-height: 360px; overflow: auto; }
+
+@media (max-width: 1200px) {
+  .shell { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: repeat(3, 1fr); }
+  .grid-two { grid-template-columns: 1fr; }
+}

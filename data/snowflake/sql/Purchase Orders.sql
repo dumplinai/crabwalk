@@ -1,0 +1,65 @@
+SELECT 
+    HEAD.VENDOR,
+    VEND.NAME,
+    SASL.DATA_SRC_CD,
+    SASL.PURCHASING_DOCUMENT,
+    SASL.ITEM,
+    SASL.DELIVERY_DATE,
+    SASL.SCHEDULED_QUANTITY,
+    SASL.QTY_DELIVERED,
+    SASL.PURCHASE_REQUISITION,
+    SASL.ITEM_OF_REQUISITION,
+    SASL.PURCHASE_ORDER_DATE ,  
+    pdi.MATERIAL,
+    pdi.plant,
+     CONCAT(PDI.MATERIAL,'-',SASL.DATA_SRC_CD,'-',PDI.PLANT) AS Part_key,
+    PDI.REQUISITIONER ,
+    SASL.ETL_SCD_CUR_IND ,
+    PDI.deliv_compl,
+    HEAD.document_type,
+    HEAD.purch_group,
+    PDI.ACCT_ASSGT_CAT,
+    PDI.net_price,
+    PDI.net_value,
+    pdi.short_text,
+    PDI.denominator,
+    PDI.equal_to
+ 
+FROM 
+    "DA_SCM_PROD"."SCM_GLBL_STG"."SCHEDULING_AGREEMENT_SCHEDULE_LINES" SASL
+JOIN 
+    "DA_SCM_PROD"."SCM_GLBL_STG"."PURCHASE_DOCUMENT_ITEM" PDI
+ON 
+    sasl.PURCHASING_DOCUMENT = pdi.PURCHASING_DOC
+    AND sasl.ITEM = pdi.ITEM
+JOIN 
+    "DA_SCM_PROD"."SCM_GLBL_STG"."PURCHASE_DOCUMENT_HEADER" HEAD
+ON
+    SASL.PURCHASING_DOCUMENT = HEAD.PURCHASING_DOC
+JOIN
+    "DA_SCM_PROD"."SCM_GLBL_STG"."VENDOR_MASTER" VEND
+ON
+    HEAD.VENDOR =  VEND.VENDOR
+    AND HEAD.DATA_SRC_CD = VEND.DATA_SRC_CD
+        WHERE pdi.ETL_SCD_CUR_IND = 'Y'
+            AND SASL.ETL_SCD_CUR_IND = 'Y'
+            AND HEAD.ETL_SCD_CUR_IND = 'Y'
+            AND VEND.ETL_SCD_CUR_IND = 'Y'
+            AND PDI.ETL_DELD_IN_SRC_IND = 'N'
+            AND SASL.ETL_DELD_IN_SRC_IND = 'N'
+            AND HEAD.ETL_DELD_IN_SRC_IND = 'N'
+            AND VEND.ETL_DELD_IN_SRC_IND = 'N'
+            AND HEAD.CONTROL IS NULL
+            AND pdi.deliv_compl is null
+            AND pdi.DELETION_IND IS null
+            AND SASL.PURCHASE_ORDER_DATE > '2021-01-01'
+            AND SASL.ETL_DELD_IN_SRC_IND = 'N'
+            AND pdi.material is not null
+            AND pdi.acct_assgt_cat is null
+            AND HEAD.DOC_CATEGORY = 'F'
+            AND HEAD.DELETION_IND IS NULL
+            AND HEAD.DOCUMENT_TYPE = 'NB'
+            AND PDI.DELIV_COMPL IS NULL
+            and PDI.RETURNS_ITEM is null
+            AND PDI.PLANT = '3100'
+            AND SASL.DATA_SRC_CD = 'SAP_EPR'
